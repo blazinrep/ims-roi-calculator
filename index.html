@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integrity Meter Solutions | Property Manager Submetering ROI Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ims-red: #ff0015;
+      --ims-red-hover: #d90012;
+      --ims-black: #000000;
+      --ims-dark: #111111;
+      --ims-gray: #333333;
+      --bg: #f4f4f4;
+      --card-bg: #ffffff;
+      --border: #e0e0e0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-color: var(--bg); color: var(--ims-gray); font-family: 'Inter', sans-serif; padding: 2rem 1rem; line-height: 1.5; }
+    
+    .calculator-card {
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .brand-bar {
+      background: #ffffff;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #eeeeee;
+    }
+
+    .brand-logo-text {
+      font-family: 'Montserrat', sans-serif;
+      color: var(--ims-black);
+      font-weight: 900;
+      font-size: 1.5rem;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .brand-logo-text span {
+      color: var(--ims-red);
+      display: block;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      margin-top: 2px;
+    }
+
+    .sub-nav-bar {
+      background: var(--ims-red);
+      color: #ffffff;
+      padding: 0.6rem 2rem;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .header {
+      background: var(--ims-dark);
+      color: #ffffff;
+      padding: 1.75rem 2rem;
+      text-align: left;
+    }
+    
+    .header h2 { 
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.6rem; 
+      font-weight: 900; 
+      text-transform: uppercase;
+      letter-spacing: -0.02em; 
+    }
+    .header p { 
+      color: #cccccc; 
+      font-size: 0.9rem; 
+      margin-top: 0.3rem; 
+      font-weight: 500;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: 2rem;
+    }
+    
+    @media (min-width: 768px) {
+      .grid-container { grid-template-columns: 1fr 1fr; }
+    }
+
+    .input-group { margin-bottom: 1.5rem; }
+    .input-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    .input-label-row label { font-size: 0.9rem; font-weight: 700; color: var(--ims-black); text-transform: uppercase; }
+    .input-value { font-size: 1rem; font-weight: 800; color: var(--ims-red); font-family: 'Montserrat', sans-serif; }
+    
+    input[type=range] {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #e0e0e0;
+      outline: none;
+      accent-color: var(--ims-red);
+    }
+
+    .results-panel {
+      background: #f8f8f8;
+      border-radius: 6px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+    }
+
+    .stat-card {
+      background: #ffffff;
+      padding: 1.25rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      border-left: 5px solid var(--ims-black);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    }
+
+    .stat-card.highlight {
+      border-left-color: var(--ims-red);
+      background: #fff5f5;
+    }
+
+    .stat-label { 
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem; 
+      text-transform: uppercase; 
+      font-weight: 800; 
+      letter-spacing: 0.05em; 
+      color: var(--ims-gray); 
+    }
+    
+    .stat-amount { 
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2rem; 
+      font-weight: 900; 
+      color: var(--ims-black); 
+      margin-top: 0.2rem; 
+    }
+    
+    .stat-amount.red { color: var(--ims-red); }
+
+    .payback-bar-container {
+      margin-top: 0.6rem;
+      background: #e0e0e0;
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .payback-bar-fill {
+      height: 100%;
+      background: var(--ims-red);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .cta-button {
+      display: block;
+      width: 100%;
+      background: var(--ims-red);
+      color: #ffffff;
+      text-align: center;
+      padding: 1rem;
+      border-radius: 4px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.2s ease;
+    }
+    .cta-button:hover { background: var(--ims-red-hover); }
+    
+    .disclaimer { font-size: 0.725rem; color: #777777; margin-top: 0.75rem; text-align: center; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="calculator-card">
+  <div class="brand-bar">
+    <div class="brand-logo-text">
+      INTEGRITY METER SOLUTIONS
+      <span>THE FUTURE OF WATER CONSERVATION</span>
+    </div>
+  </div>
+
+  <div class="sub-nav-bar">
+    WATER METERS • AUTOMATED METER READING • LEAK DETECTION
+  </div>
+
+  <div class="header">
+    <h2>Submetering Payback & ROI Calculator</h2>
+    <p>Save Money! Save Water! It's That Simple.</p>
+  </div>
+
+  <div class="grid-container">
+    <div class="inputs-panel">
+      
+      <div class="input-group">
+        <div class="input-label-row">
+          <label for="units">Total Property Units</label>
+          <span class="input-value" id="val-units">40 Units</span>
+        </div>
+        <input type="range" id="units" min="8" max="250" value="40" step="2">
+      </div>
+
+      <div class="input-group">
+        <div class="input-label-row">
+          <label for="avgBill">Avg. Monthly Water Bill / Unit</label>
+          <span class="input-value" id="val-avgBill">$75 / mo</span>
+        </div>
+        <input type="range" id="avgBill" min="30" max="180" value="75" step="5">
+      </div>
+
+      <div class="input-group">
+        <div class="input-label-row">
+          <label for="recoveryRate">Target Utility Cost Recovery</label>
+          <span class="input-value" id="val-recoveryRate">85%</span>
+        </div>
+        <input type="range" id="recoveryRate" min="50" max="95" value="85" step="5">
+      </div>
+
+      <div class="input-group">
+        <div class="input-label-row">
+          <label for="hardwareCost">Est. Hardware & Install / Unit</label>
+          <span class="input-value" id="val-hardwareCost">$280 / unit</span>
+        </div>
+        <input type="range" id="hardwareCost" min="180" max="450" value="280" step="10">
+      </div>
+
+    </div>
+
+    <div class="results-panel">
+      <div>
+        <div class="stat-card highlight">
+          <div class="stat-label">Est. Annual Capital Recaptured</div>
+          <div class="stat-amount red" id="res-annualSavings">$30,600</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Estimated System Payback Period</div>
+          <div class="stat-amount" id="res-paybackMonths">4.4 Months</div>
+          <div class="payback-bar-container">
+            <div class="payback-bar-fill" id="payback-bar"></div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">5-Year Net ROI</div>
+          <div class="stat-amount" id="res-fiveYearROI">173%</div>
+        </div>
+      </div>
+
+      <div>
+        <a id="cta-btn" href="https://integritymetersolutions.com/contact/" target="_blank" class="cta-button">Request Official Site Survey</a>
+        <p class="disclaimer">Estimates based on typical NextCentury AMR hardware costs & national multi-family submetering conservation averages.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const el = id => document.getElementById(id);
+
+    function calculate() {
+      const units = parseFloat(el('units').value);
+      const avgBill = parseFloat(el('avgBill').value);
+      const recoveryRate = parseFloat(el('recoveryRate').value) / 100;
+      const hwCostPerUnit = parseFloat(el('hardwareCost').value);
+
+      el('val-units').innerText = `${units} Units`;
+      el('val-avgBill').innerText = `$${avgBill} / mo`;
+      el('val-recoveryRate').innerText = `${Math.round(recoveryRate * 100)}%`;
+      el('val-hardwareCost').innerText = `$${hwCostPerUnit} / unit`;
+
+      const totalAnnualWaterExpense = units * avgBill * 12;
+      const annualSavings = totalAnnualWaterExpense * recoveryRate;
+      const initialInvestment = units * hwCostPerUnit;
+      
+      const paybackInYears = initialInvestment / (annualSavings || 1);
+      const paybackInMonths = paybackInYears * 12;
+
+      const fiveYearNetProfit = (annualSavings * 5) - initialInvestment;
+      const fiveYearROI = (fiveYearNetProfit / initialInvestment) * 100;
+
+      el('res-annualSavings').innerText = `$${Math.round(annualSavings).toLocaleString()}`;
+      
+      if (paybackInMonths < 1) {
+        el('res-paybackMonths').innerText = '< 1 Month';
+      } else {
+        el('res-paybackMonths').innerText = `${paybackInMonths.toFixed(1)} Months`;
+      }
+
+      el('res-fiveYearROI').innerText = `${Math.round(fiveYearROI).toLocaleString()}%`;
+
+      const barPercent = Math.min(100, Math.max(5, (12 / Math.max(1, paybackInMonths)) * 50));
+      el('payback-bar').style.width = `${barPercent}%`;
+
+      // Dynamic URL Parameter Generation for Option 2
+      const targetUrl = `https://integritymetersolutions.com/contact/?units=${units}&avg_bill=${avgBill}&est_savings=${Math.round(annualSavings)}&payback_months=${paybackInMonths.toFixed(1)}`;
+      el('cta-btn').setAttribute('href', targetUrl);
+    }
+
+    ['units', 'avgBill', 'recoveryRate', 'hardwareCost'].forEach(id => {
+      el(id).addEventListener('input', calculate);
+    });
+
+    calculate();
+  })();
+</script>
+
+</body>
+</html>
